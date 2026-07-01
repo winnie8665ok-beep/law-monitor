@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國科會研發成果法規查詢系統</title>
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --border: #E2E6EC;
+    --text-primary: #1A2233;
+    --text-secondary: #5A6478;
+    --text-muted: #9AA3B2;
+    --accent: #1B4FBE;
+    --accent-light: #EBF0FB;
+    --accent-hover: #153DA0;
+    --tag-green: #E6F4EA;
+    --tag-green-text: #1A6B35;
+    --tag-blue: #E8F0FE;
+    --tag-blue-text: #1B4FBE;
+    --tag-orange: #FEF3E2;
+    --tag-orange-text: #8A4A00;
+    --tag-purple: #F3EFFE;
+    --tag-purple-text: #5B2DA8;
+    --tag-red: #FDECEA;
+    --tag-red-text: #8B1A12;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(27,79,190,0.15);
+  }
+  header .logo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header .logo span {
+    background: rgba(255,255,255,0.18);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  header .subtitle {
+    font-size: 0.82rem;
+    opacity: 0.7;
+  }
+
+  /* Layout */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* Search bar */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .search-bar input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar input::placeholder { color: var(--text-muted); }
+
+  /* Category tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Cards */
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(27,79,190,0.08); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-header:hover .card-title { color: var(--accent); }
+
+  .card-index {
+    min-width: 28px;
+    height: 28px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .card-meta { flex: 1; }
+  .card-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    transition: color 0.15s;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tag {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .tag-green { background: var(--tag-green); color: var(--tag-green-text); }
+  .tag-blue { background: var(--tag-blue); color: var(--tag-blue-text); }
+  .tag-orange { background: var(--tag-orange); color: var(--tag-orange-text); }
+  .tag-purple { background: var(--tag-purple); color: var(--tag-purple-text); }
+  .tag-red { background: var(--tag-red); color: var(--tag-red-text); }
+
+  .card-toggle {
+    min-width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 1rem;
+    transition: transform 0.2s;
+    margin-top: 2px;
+  }
+  .card-toggle.open { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 20px 18px 62px;
+    border-top: 1px solid var(--border);
+  }
+  .card-body.open { display: block; }
+
+  .qa-block { margin-top: 14px; }
+  .qa-q {
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+  }
+  .qa-a {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+  .qa-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 14px 0;
+  }
+
+  /* Law ref badge */
+  .law-ref {
+    background: var(--tag-blue);
+    color: var(--tag-blue-text);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    margin-top: 10px;
+    display: inline-block;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Count */
+  .result-count {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .result-count strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    🏛️ 國科會研發成果法規查詢 <span>內部參考</span>
+  </div>
+  <div class="subtitle">成果管理 · 技轉收入 · 緩課擇低課稅</div>
+</header>
+
+<div class="container">
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="搜尋關鍵字，例如：技術讓與、緩課稅、STRIKE…" oninput="filterCards()">
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterByCategory('all', this)">全部</button>
+    <button class="tab-btn" onclick="filterByCategory('成果管理', this)">成果管理</button>
+    <button class="tab-btn" onclick="filterByCategory('技轉收入', this)">技轉收入</button>
+    <button class="tab-btn" onclick="filterByCategory('緩課擇低課稅', this)">緩課擇低課稅</button>
+    <button class="tab-btn" onclick="filterByCategory('大陸地區', this)">大陸地區</button>
+    <button class="tab-btn" onclick="filterByCategory('既有成果', this)">既有成果</button>
+    <button class="tab-btn" onclick="filterByCategory('通案授權', this)">通案授權</button>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+  <div class="cards" id="cardContainer"></div>
+  <div class="empty" id="emptyState" style="display:none">找不到符合的項目，請嘗試其他關鍵字。</div>
+</div>
+
+<script>
+const data = [
+  {
+    id: 1,
+    title: '研發成果資訊管理系統（STRIKE）',
+    categories: ['成果管理'],
+    tags: [{ label: '成果管理', cls: 'tag-green' }, { label: 'STRIKE系統', cls: 'tag-blue' }],
+    law: '國科會科學技術研究發展成果歸屬及運用辦法 第4條',
+    qa: [
+      {
+        q: '本會是否有提供研發成果資訊管理系統？',
+        a: '有。本會「科技研發成果資訊系統（STRIKE）」（國科會首頁 → 登入學術研發服務網 → 所有申辦作業 → STRIKE）提供以下功能：\n一、計畫各項研發成果及專利資料登錄管理。\n二、技轉合約、收入資料登錄管理。\n三、研發成果獎補助申請管理。\n四、研發成果資料查詢及匯出。\n五、相關法規、申請作業文件下載。\n六、最新消息等相關資訊。'
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: '研發成果維護管理與終止維護程序',
+    categories: ['成果管理'],
+    tags: [{ label: '成果管理', cls: 'tag-green' }, { label: '終止維護', cls: 'tag-orange' }],
+    law: '國科會科學技術研究發展成果歸屬及運用辦法 第4條、第17條',
+    qa: [
+      {
+        q: '常見問題有哪些？',
+        a: '一、成果未定期盤點，導致逕行終止維護。\n二、終止維護程序在規範的兩階段中有所瑕疵。'
+      },
+      {
+        q: '正確的終止維護程序為何？',
+        a: '應完成並接續讓與程序要件，讓與公告周知逾3個月無人請求讓與時，內部進行終止維護評估程序後，執行機構得備函檢具申請清單及申請表、終止維護管理機制佐證文件，向本會申請終止維護；申請日須距年費到期日1.5年以內。'
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: '研發成果授權作業流程',
+    categories: ['成果管理'],
+    tags: [{ label: '成果管理', cls: 'tag-green' }, { label: '授權', cls: 'tag-blue' }],
+    law: '國科會科學技術研究發展成果歸屬及運用辦法 第11、12條',
+    qa: [
+      {
+        q: '授權是否需要本會審查同意？',
+        a: '不需要。授權（含專屬、非專屬授權）下放由執行機構依辦法第11、12條原則評估辦理，毋須逐案向本會申請。'
+      },
+      {
+        q: '授權審議有哪些常見錯誤？',
+        a: '一、公開方式及公開期間是否有要求？無特定要求，以學校網站做技術公告、透過技術平台公告等皆符合公開原則。\n二、授權審議評估日期早於成果公告時間——應先公告，再審議。'
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: '研發成果讓與程序與申請方式',
+    categories: ['成果管理'],
+    tags: [{ label: '成果管理', cls: 'tag-green' }, { label: '讓與', cls: 'tag-orange' }],
+    law: '國科會科學技術研究發展成果歸屬及運用辦法 第11、16條',
+    qa: [
+      {
+        q: '讓與須經本會審查同意嗎？',
+        a: '是。需完成以下程序且經本會同意後，應於讓與後報本會備查：\n一、研發成果公開推廣一定合理期間。\n二、內部進行讓與評估程序（包含以授權使用或技術服務方式無法發揮效益等項）。\n三、讓與內容公告周知。'
+      },
+      {
+        q: '常見問題為何？',
+        a: '一、無經過評估便辦理讓與公告。\n二、讓與審議評估日期早於成果公告時間。'
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: '大陸地區技術合作申請流程',
+    categories: ['成果管理', '大陸地區'],
+    tags: [{ label: '大陸地區', cls: 'tag-red' }, { label: '技術移轉', cls: 'tag-orange' }],
+    law: '國科會成果歸屬運用辦法第11、16條；在大陸地區從事投資或技術合作許可辦法',
+    qa: [
+      {
+        q: '申請順序為何？',
+        a: '應先向經濟部申請同意後，再向國科會申請。機構需先依校內程序辦理技術移轉之公告、評估等，如技轉對象為大陸地區廠商，應向經濟部申請許可後，技術授權辦理完成上繳收益至國科會；技術讓與辦理則須向國科會申請或通報。'
+      },
+      {
+        q: '授權大陸地區廠商的條件為何？',
+        a: '應符合下列要件之一：\n一、國內無具承接意願之對象。\n二、國內無具承接能力之對象。\n三、不影響國內廠商競爭力及國內技術發展。\n四、授權國外對象將更有利於國家整體發展。'
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: '利益衝突迴避與資訊揭露管理',
+    categories: ['成果管理'],
+    tags: [{ label: '利益衝突', cls: 'tag-purple' }, { label: '資訊揭露', cls: 'tag-blue' }],
+    law: '國科會科學技術研究發展成果歸屬及運用辦法 第5、7、8、9條',
+    qa: [
+      {
+        q: '創作人的利益衝突迴避規定為何？',
+        a: '創作人可參與成果的推廣與洽談，但應迴避案件的審議或核決，且須主動揭露有無利益衝突。常見錯誤為創作人未主動揭露，僅以口頭方式告知，應以書面簽署為準。'
+      }
+    ]
+  },
+  {
+    id: 7,
+    title: '文件保管與保密管理措施',
+    categories: ['成果管理'],
+    tags: [{ label: '文件保管', cls: 'tag-blue' }, { label: '保密', cls: 'tag-purple' }],
+    law: '國科會科學技術研究發展成果歸屬及運用辦法 第4條',
+    qa: [
+      {
+        q: '正確的保密管理措施為何？',
+        a: '除應要求研發成果相關人員簽署保密協議文件，另亦須針對研發成果之實體文件與電子檔案訂定保密管理措施：\n・實體文件：應有專屬收納櫃，並有專人負責管理上鎖，文件調閱應有調閱管制作業程序。\n・電子檔案：應有專屬伺服器管理，檔案並應設有密碼，傳輸時亦應遵循資安作業規定。'
+      }
+    ]
+  },
+  {
+    id: 8,
+    title: '研發成果收入分配原則',
+    categories: ['技轉收入'],
+    tags: [{ label: '技轉收入', cls: 'tag-orange' }, { label: '上繳比率', cls: 'tag-red' }],
+    law: '國科會成果歸屬運用辦法 第13條',
+    qa: [
+      {
+        q: '研發成果收入應如何上繳？',
+        a: '・公、私立學校、公立研究機關（構）：上繳20%\n・其他計畫執行機構：上繳40%\n\n上繳金額以不含稅、不得扣除成本之總收入計算。扣除上繳後，應將一定比率分配創作人或發明人及推廣有功人員，比率由各執行機構自訂。'
+      },
+      {
+        q: '收入為股權時如何處理？',
+        a: '・已發行無實體股票：帳戶劃撥至「行政院國家科學技術發展基金」，帳號37500002290。\n・已發行實體股票或未發行股票：應檢附技轉合約明細表、股權轉讓證明、過戶申請書及欲繳交之股權，函請本會用印。\n\n股權現金應分別乘以前述比率上繳。'
+      },
+      {
+        q: '現金匯款帳戶為何？',
+        a: '戶名：行政院國家科學技術發展基金\n銀行：中央銀行國庫局\n帳號：24030101010045\n\n電匯時應於附言欄註明繳款機關名稱及款項內容，並盡量提供發文字號，同時附電匯單影本。'
+      }
+    ]
+  },
+  {
+    id: 9,
+    title: '股權處分管理機制',
+    categories: ['技轉收入'],
+    tags: [{ label: '股權處分', cls: 'tag-orange' }, { label: '技轉收入', cls: 'tag-orange' }],
+    law: '國科會成果歸屬運用辦法 第4條；科學技術研究發展成果股權處分管理機制參考原則（107.12.18）',
+    qa: [
+      {
+        q: '股權處分與技轉收入股權有何不同？',
+        a: '・技轉收入獲得股權：執行機構因技術移轉而「取得」股票，此為收入。\n・股權處分：執行機構「賣出」所持有之股票，此為處分行為。\n\n兩者不同，承辦人員應明確區分。執行機構應訂定處分股權之價格、時點等評估程序及法規，可參考本會107.12.18發布之「科學技術研究發展成果股權處分管理機制參考原則」。'
+      }
+    ]
+  },
+  {
+    id: 10,
+    title: '通案授權辦理讓與及終止維護',
+    categories: ['成果管理', '通案授權'],
+    tags: [{ label: '通案授權', cls: 'tag-purple' }, { label: '讓與', cls: 'tag-orange' }],
+    law: '國科會成果歸屬運用辦法 第18條',
+    qa: [
+      {
+        q: '什麼是通案授權？申請資格為何？',
+        a: '本會得同意執行機構於1-5年期間內，逕依辦法第16條或第17條規定辦理讓與、終止維護後再報本會備查，無須逐案申請。\n\n申請資格：本會受補助單位，建置完備管理機制且有本會成果技轉實績者。'
+      },
+      {
+        q: '申請時間與查核流程為何？',
+        a: '・首次申請：隨到隨審，審查時間約3個月。\n・續約申請：通案授權期限屆滿前3個月。\n・期末查核：本會將於期限屆滿前6個月安排實地查核輔導。'
+      }
+    ]
+  },
+  {
+    id: 11,
+    title: '研發成果緩課暨擇低課稅制度概述',
+    categories: ['緩課擇低課稅'],
+    tags: [{ label: '緩課稅', cls: 'tag-purple' }, { label: '擇低課稅', cls: 'tag-purple' }],
+    law: '產業創新條例 第12條之2；我國學術或研究機構分配股票予我國創作人申請股票適用緩課所得稅作業辦法',
+    qa: [
+      {
+        q: '緩課稅與擇低課稅的適用期間？',
+        a: '學研機構技轉取得股票日及創作人獲配股票日，均須於106年11月24日至118年12月31日期間，並於該期間內提出申請。'
+      },
+      {
+        q: '109年1月1日前已申請緩課稅，尚未處分股票之案件，是否可適用擇低課稅？',
+        a: '可以。'
+      },
+      {
+        q: 'Know-how取得之股票是否適用緩課稅？',
+        a: '如該know-how係學研機構執行政府科技計畫所產出，則得適用產業創新條例第12條之2第1項緩課稅之規定，但應於申請緩課稅時檢具足資證明該Know-how為科技計畫產出之文件。'
+      }
+    ]
+  },
+  {
+    id: 12,
+    title: '緩課稅申請方式與所需文件',
+    categories: ['緩課擇低課稅'],
+    tags: [{ label: '緩課稅', cls: 'tag-purple' }, { label: '申請文件', cls: 'tag-blue' }],
+    law: '我國學術或研究機構分配股票予我國創作人申請股票適用緩課所得稅作業辦法 第5條',
+    qa: [
+      {
+        q: '緩課稅由誰申請？向誰申請？',
+        a: '由分配股票之學研機構向科學技術基本法第6條第3項所定辦法之各主管機關（資助機關）提出申請。'
+      },
+      {
+        q: '申請緩課稅應準備哪些文件？',
+        a: '一、科技計畫之計畫書、合約或核定函。\n二、足資證明智慧財產權為科技計畫產出之文件。\n三、智慧財產權讓與或授權契約書影本（應載明智慧財產權作價總額、取得股票種類、每股發行價格及股數）。\n四、下列其中一種智慧財產權證明文件：\n  (1)權利證書影本。\n  (2)律師、會計師或其他負相當法律責任之專業人員調查智慧財產權之意見書、評價報告、技術說明或其他相關文件。'
+      },
+      {
+        q: '申請時間為何？文件不符可否補正？',
+        a: '應於學研機構研發成果技轉取得股票分配予創作人之當年度12月31日前申請。\n\n文件不符時，僅限智慧財產權讓與或授權契約書欠缺或應載明事項不全者，得補正。'
+      }
+    ]
+  },
+  {
+    id: 13,
+    title: '擇低課稅申請方式與所需文件',
+    categories: ['緩課擇低課稅'],
+    tags: [{ label: '擇低課稅', cls: 'tag-purple' }, { label: '申請文件', cls: 'tag-blue' }],
+    law: '產業創新條例 第12條之2第2項；作業辦法 第6條',
+    qa: [
+      {
+        q: '擇低課稅由誰申請？向誰申請？',
+        a: '由創作人提出申請，並請任職機構函送受理機關（資助機關）。'
+      },
+      {
+        q: '申請擇低課稅應準備哪些文件？',
+        a: '一、足資證明從事研發之文件：工作內容與研發關聯之佐證資料，例如專利申請書、專利證書、政府科技計畫結案報告書、研究紀錄簿等。\n二、工作起訖日期之文件。\n三、可參考本部提供之從事研發證明書格式。'
+      },
+      {
+        q: '何時可以申請擇低課稅？文件不符可否補正？',
+        a: '創作人於取得學研機構分配之股票日起持續持有股票，且於我國境內之產業、學術或研究機構服務並從事研發屆滿二年，但應於創作人處分股票前提出申請。\n\n注意：擇低課稅申請文件不符規定，不得補正。'
+      }
+    ]
+  },
+  {
+    id: 14,
+    title: '股票時價認定與股權處分注意事項',
+    categories: ['緩課擇低課稅'],
+    tags: [{ label: '股權處分', cls: 'tag-orange' }, { label: '時價認定', cls: 'tag-purple' }],
+    law: '產業創新條例 第12條之2',
+    qa: [
+      {
+        q: '新創公司股票的時價如何計算？',
+        a: '・上市、上櫃股票：取得日／處分日之收盤價格。\n・興櫃股票：取得日／處分日之加權平均成交價格。\n・未上市、未上櫃且未登錄興櫃股票：取得日／處分日前1年內最近一期經會計師查核簽證之財務報告每股淨值；該日前一年內無會計師查核簽證報告者，依該日公司資產淨值核算之每股淨值。'
+      },
+      {
+        q: '處分股票時有哪些注意事項？',
+        a: '創作人應於處分股票前，檢具由主管機關核發之擇低課稅認定函影本至股票發行公司辦理股票轉讓程序。'
+      },
+      {
+        q: '是否應繳交全民健保補充保費？',
+        a: '全民健康保險第1至4類及第6類保險對象，符合全民健康保險法第31條規定者，應於取得股票時依規定之補充保險費率計收補充保費（由分配股票之學研機構申報）。'
+      }
+    ]
+  },
+  {
+    id: 15,
+    title: '下放前本會既有成果技轉授權',
+    categories: ['既有成果'],
+    tags: [{ label: '既有成果', cls: 'tag-red' }, { label: '技術移轉', cls: 'tag-orange' }],
+    law: '政府科學技術研究發展成果歸屬及運用辦法 第17、18條；國科會成果歸屬運用辦法 第13、14條',
+    qa: [
+      {
+        q: '如何辦理歸屬於國科會既有成果的技轉授權？',
+        a: '計畫執行機構如屬本會核備技轉專責單位，且與本會簽訂完成「國科會研發成果授權推廣合約書」者，即可辦理歸屬於本會既有成果的技轉授權事宜。主要程序包含：\n一、公開推廣研發成果（辦理成果發表會、技術移轉公開說明會等）。\n二、透過公平公開程序遴選授權廠商（國內廠商優先）。\n三、協商授權條件（依一定程序組成技術移轉委員會辦理技術作價會議）。'
+      },
+      {
+        q: '提送技術移轉授權合約書時，須一併提供哪些資料？',
+        a: '一、技術公開資料（研發成果公開遴選廠商資料）。\n二、技術作價資料（技術作價會議紀錄、權利金協商紀錄等）。\n三、廠商評選資料（決定授權該廠商之決議文件或原因說明）。\n四、廠商證明文件（公司執照、工廠登記證等）。\n五、四方合約書(稿)。'
+      },
+      {
+        q: '既有成果授權推廣收入如何分配？',
+        a: '・公立學研機構：分配20%予本會\n・其他計畫執行機構：分配40%予本會\n\n扣除分配本會之數額後，應將一定比率分配研發成果創作人及推廣有功人員。若計畫主持人或創作人已離職，執行機構得視情況與其現任職單位共同分配。'
+      }
+    ]
+  },
+  {
+    id: 16,
+    title: '研發成果歸屬認定（計畫主持人、產學合作）',
+    categories: ['成果管理'],
+    tags: [{ label: '成果歸屬', cls: 'tag-green' }, { label: '產學合作', cls: 'tag-blue' }],
+    law: '科學技術基本法；國科會補助產學合作研究計畫作業要點 第16點',
+    qa: [
+      {
+        q: '計畫主持人可以個人持有政府補助計畫的研發成果嗎？',
+        a: '原則上不可以。自88年1月22日科學技術基本法公布施行後，本會補助研究計畫所產出成果原則歸屬各計畫執行機構所有。計畫主持人執行本會計畫，如有相關研發成果產出，均應循計畫執行機構行政程序及管理機制處理。\n\n例外：依辦法第11條規定，執行機構評估更能符合科技基本法之宗旨或目的，方能以授權或讓與之方式辦理。'
+      },
+      {
+        q: '產學合作計畫的研發成果如何歸屬？',
+        a: '一、本會補助之部分：除經本會認定歸屬本會所有者外，全部歸屬計畫執行機構所有。\n二、合作企業出資部分：由計畫執行機構與合作企業依相關法令規定商議約定。\n\n注意：產學計畫執行完畢後，如技術全部歸屬學校，未簽訂先期技轉合約之合作企業不得直接進行技術製造或生產。'
+      }
+    ]
+  }
+];
+
+let currentCategory = 'all';
+let currentSearch = '';
+
+function renderCards() {
+  const container = document.getElementById('cardContainer');
+  const emptyState = document.getElementById('emptyState');
+  const resultCount = document.getElementById('resultCount');
+
+  let filtered = data.filter(item => {
+    const matchCat = currentCategory === 'all' || item.categories.includes(currentCategory);
+    const matchSearch = currentSearch === '' ||
+      item.title.includes(currentSearch) ||
+      item.qa.some(q => q.q.includes(currentSearch) || q.a.includes(currentSearch)) ||
+      (item.law && item.law.includes(currentSearch));
+    return matchCat && matchSearch;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    emptyState.style.display = 'block';
+    resultCount.innerHTML = '';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  resultCount.innerHTML = `共 <strong>${filtered.length}</strong> 筆結果`;
+
+  container.innerHTML = filtered.map((item, idx) => `
+    <div class="card" data-id="${item.id}">
+      <div class="card-header" onclick="toggleCard(${item.id})">
+        <div class="card-index">${String(idx + 1).padStart(2, '0')}</div>
+        <div class="card-meta">
+          <div class="card-title">${item.title}</div>
+          <div class="card-tags">
+            ${item.tags.map(t => `<span class="tag ${t.cls}">${t.label}</span>`).join('')}
+          </div>
+        </div>
+        <div class="card-toggle" id="toggle-${item.id}">▾</div>
+      </div>
+      <div class="card-body" id="body-${item.id}">
+        ${item.law ? `<div class="law-ref">📋 法規依據：${item.law}</div>` : ''}
+        ${item.qa.map((qa, i) => `
+          <div class="qa-block">
+            ${i > 0 ? '<hr class="qa-divider">' : ''}
+            <div class="qa-q">Q：${qa.q}</div>
+            <div class="qa-a">A：${qa.a}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCard(id) {
+  const body = document.getElementById(`body-${id}`);
+  const toggle = document.getElementById(`toggle-${id}`);
+  body.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+function filterByCategory(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function filterCards() {
+  currentSearch = document.getElementById('searchInput').value.trim();
+  renderCards();
+}
+
+renderCards();
+</script>
+</body>
+</html>
